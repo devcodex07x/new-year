@@ -1,0 +1,12 @@
+# Render static site blueprint for the Happy New Year Wish Website.
+# The SPA fallback route below makes /admin and /gift-code links work.
+services:
+  - type: web
+    name: happy-new-year-wish-website
+    runtime: static
+    buildCommand: bun install && bun run build:client
+    staticPublishPath: ./client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
