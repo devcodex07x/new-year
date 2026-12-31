@@ -1,6 +1,6 @@
 {
   "description": "Happy New Year fireworks greeting: Grand Fireworks dabate hi normal professional Mailbox Surprise (photo preload, dhakkan khulta hai, photo + message card zoom hokar bahar, admin-set seconds, custom music, professional out animation), phir full-screen grand fireworks. Page ke andar koi ZIP button nahi hai — updated website ZIP file owner ko chat me bheji jati hai. Admin-only Example Page inside the admin panel, hidden admin panel with password, 10 preset + custom templates, music/photo URLs, gift-code links (no slash) that auto-fill, share messages with full URL auto-detected.",
-  "entry": "client/dist/index.html",
+  "entry": "dist/index.html",
   "name": "Happy New Year Wish Website",
   "platformVersion": 33,
   "runtime": "typescript",

@@ -16,22 +16,22 @@ e.g. `rahul-x7k2`.
 ## Build
 
 ```bash
-bun install
-bun run build:client   # output: client/dist
+npm install
+npm run build   # output: dist
 ```
 
 ## Vercel
 
 1. Import this project in Vercel.
-2. Build command: `bun run build:client` · Output directory: `client/dist`
+2. Build command: `npm run build` · Output directory: `dist` (already set in `vercel.json`)
 3. `vercel.json` in this folder already adds the SPA fallback, so
    `/admin` and `/rahul-x7k2` both open the app.
 
 ## Render
 
 1. New → Static Site, connect the repo.
-2. Build command: `bun install && bun run build:client`
-3. Publish directory: `client/dist`
+2. Build command: `npm install && npm run build`
+3. Publish directory: `dist`
 4. Add a rewrite rule `/* → /index.html` (or use the included `render.yaml`
    blueprint).
 

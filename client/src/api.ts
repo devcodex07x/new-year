@@ -1,20 +1,21 @@
-// Typed RPC client. Types come straight from `server/src/actions.ts` — no
-// codegen. `createActionClient` returns a proxy that POSTs `{action, args}`
-// to `./actions` and returns the typed response.
-//
-// `import type { Actions }` is type-only by design: the client bundle never
-// pulls in any server runtime (bun:sqlite, file APIs, etc.). With
-// `verbatimModuleSyntax: true`, dropping `type` is a compile error.
+// Static-host build (Vercel / Render / Railway): there is no backend server.
+// Every call rejects immediately so the app falls back to its built-in
+// localStorage + share-link mode without making dead network requests.
 
-import type { Actions } from "../../server/src/actions";
-import { createActionClient } from "@hatch/space-sdk/client";
+const unavailable = (): Promise<never> =>
+  Promise.reject(new Error("Static hosting mode: no backend server"));
 
-export const api = createActionClient<typeof Actions>();
-
-// Re-exported for convenience so client code can do
-//
-//     import { api, type ApiResponse } from "./api";
-//     type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
-//
-// They are also available directly from "@hatch/space-sdk/client".
-export type { ApiRequest, ApiResponse } from "@hatch/space-sdk/client";
+export const api = {
+  listWishes: (..._args: unknown[]) => unavailable(),
+  getSettings: (..._args: unknown[]) => unavailable(),
+  listTemplates: (..._args: unknown[]) => unavailable(),
+  verifyAdminPassword: (..._args: unknown[]) => unavailable(),
+  getWish: (..._args: unknown[]) => unavailable(),
+  createWish: (..._args: unknown[]) => unavailable(),
+  updateWish: (..._args: unknown[]) => unavailable(),
+  deleteWish: (..._args: unknown[]) => unavailable(),
+  duplicateWish: (..._args: unknown[]) => unavailable(),
+  updateSettings: (..._args: unknown[]) => unavailable(),
+  createTemplate: (..._args: unknown[]) => unavailable(),
+  deleteTemplate: (..._args: unknown[]) => unavailable(),
+};

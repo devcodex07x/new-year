@@ -4,8 +4,8 @@ services:
   - type: web
     name: happy-new-year-wish-website
     runtime: static
-    buildCommand: bun install && bun run build:client
-    staticPublishPath: ./client/dist
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
     routes:
       - type: rewrite
         source: /*

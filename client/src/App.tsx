@@ -8,8 +8,6 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import {
   ArrowLeft,
   Check,
@@ -38,18 +36,76 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { Actions } from "../../server/src/actions";
-import { api, type ApiResponse } from "./api";
+import { api } from "./api";
 import exampleDiyaPhoto from "./assets/example-diya.jpg";
 import exampleFireworksPhoto from "./assets/example-fireworks.jpg";
 import exampleLanternPhoto from "./assets/example-lantern.jpg";
 
-const FIELDS = actionFields<typeof Actions>();
+type ThemeKey =
+  | "royal"
+  | "saffron"
+  | "peacock"
+  | "rose"
+  | "midnight"
+  | "emerald"
+  | "violet"
+  | "sunset"
+  | "ice"
+  | "candy";
+type EffectKey = "mixed" | "grand" | "heart" | "willow" | "crackle";
 
-type Wish = ApiResponse<typeof api, "listWishes">["wishes"][number];
-type CustomTemplate = ApiResponse<typeof api, "listTemplates">["templates"][number];
-type ThemeKey = Wish["theme"];
-type EffectKey = Wish["effect"];
+interface Wish {
+  id: number;
+  code: string;
+  recipient: string;
+  sender: string;
+  message: string;
+  theme: ThemeKey;
+  headline: string;
+  greeting: string;
+  symbol: string;
+  effect: EffectKey;
+  music_url: string;
+  music_title: string;
+  show_countdown: boolean;
+  mailbox_enabled: boolean;
+  mailbox_photo_url: string;
+  mailbox_message: string;
+  mailbox_music_url: string;
+  mailbox_seconds: number;
+  views: number;
+  created_at: string;
+}
+
+interface CustomTemplate {
+  id: number;
+  name: string;
+  theme: ThemeKey;
+  headline: string;
+  greeting: string;
+  symbol: string;
+  effect: EffectKey;
+  message: string;
+  music_url: string;
+  music_title: string;
+  show_countdown: boolean;
+  mailbox_enabled: boolean;
+  mailbox_photo_url: string;
+  mailbox_message: string;
+  mailbox_music_url: string;
+  mailbox_seconds: number;
+  created_at: string;
+}
+
+function SafeAreaTopScrim({ backgroundColor }: { backgroundColor: string }) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-0 z-50"
+      style={{ height: "env(safe-area-inset-top, 0px)", backgroundColor }}
+    />
+  );
+}
 
 interface DisplayWish {
   recipient: string;
@@ -3035,7 +3091,6 @@ export function App() {
                 <form className="mt-6 grid gap-3" onSubmit={(e) => void submitAdminPassword(e)}>
                   <label className="sr-only" htmlFor="admin-password">Admin password</label>
                   <input
-                    {...FIELDS.verifyAdminPassword.password}
                     id="admin-password"
                     type="password"
                     value={adminPassword}
@@ -3125,7 +3180,6 @@ export function App() {
                     <div>
                       <label htmlFor="site-url" className={labelCls}>Website ka full URL</label>
                       <input
-                        {...FIELDS.updateSettings.site_url}
                         id="site-url"
                         value={settingsForm.site_url}
                         onChange={(e) => {
@@ -3144,7 +3198,6 @@ export function App() {
                     <div>
                       <label htmlFor="global-music-title" className={labelCls}>Default music ka naam</label>
                       <input
-                        {...FIELDS.updateSettings.music_title}
                         id="global-music-title"
                         value={settingsForm.music_title}
                         onChange={(e) => {
@@ -3161,7 +3214,6 @@ export function App() {
                       </label>
                       <div className="flex flex-col gap-2.5 sm:flex-row">
                         <input
-                          {...FIELDS.updateSettings.music_url}
                           id="global-music-url"
                           value={settingsForm.music_url}
                           onChange={(e) => {
@@ -3208,7 +3260,7 @@ export function App() {
                           <label htmlFor="global-mailbox-photo" className={labelCls}>
                             <ImageIcon className="mr-1 inline h-4 w-4" /> Mailbox photo URL (direct image link, optional)
                           </label>
-                          <input {...FIELDS.updateSettings.mailbox_photo_url} id="global-mailbox-photo" value={settingsForm.mailbox_photo_url}
+                          <input id="global-mailbox-photo" value={settingsForm.mailbox_photo_url}
                             onChange={(e) => setSettingsForm((st) => ({ ...st, mailbox_photo_url: e.target.value }))}
                             placeholder="https://example.com/photo.jpg" autoComplete="off" className={inputCls} />
                           {settingsForm.mailbox_photo_url.trim() && /^https?:\/\/[^\s]+$/i.test(settingsForm.mailbox_photo_url.trim()) && (
@@ -3225,7 +3277,7 @@ export function App() {
                           <label htmlFor="global-mailbox-message" className={labelCls}>
                             Mailbox ke andar wala message <span className="font-medium text-white/55">(khaali = wish message)</span>
                           </label>
-                          <textarea {...FIELDS.updateSettings.mailbox_message} id="global-mailbox-message" value={settingsForm.mailbox_message} rows={3}
+                          <textarea id="global-mailbox-message" value={settingsForm.mailbox_message} rows={3}
                             onChange={(e) => setSettingsForm((st) => ({ ...st, mailbox_message: e.target.value }))}
                             placeholder="Photo ke neeche ye message dikhega…"
                             className={`${inputCls} resize-y leading-relaxed`} />
@@ -3236,7 +3288,7 @@ export function App() {
                             <Music className="mr-1 inline h-4 w-4" /> Mailbox ki custom music URL (direct MP3 link, optional)
                           </label>
                           <div className="flex flex-col gap-2.5 sm:flex-row">
-                            <input {...FIELDS.updateSettings.mailbox_music_url} id="global-mailbox-music" value={settingsForm.mailbox_music_url}
+                            <input id="global-mailbox-music" value={settingsForm.mailbox_music_url}
                               onChange={(e) => setSettingsForm((st) => ({ ...st, mailbox_music_url: e.target.value }))}
                               placeholder="https://example.com/mailbox-song.mp3" autoComplete="off"
                               className={`${inputCls} flex-1`} />
@@ -3259,12 +3311,12 @@ export function App() {
                             <Timer className="mr-1 inline h-4 w-4" /> Photo + message kitne second dikhe? (3–30 second)
                           </label>
                           <div className="flex flex-wrap items-center gap-3">
-                            <input {...FIELDS.updateSettings.mailbox_seconds} type="range" aria-label="Mailbox seconds slider"
+                            <input type="range" aria-label="Mailbox seconds slider"
                               value={settingsForm.mailbox_seconds}
                               onChange={(e) => setSettingsForm((st) => ({ ...st, mailbox_seconds: Number(e.target.value) }))}
                               className="min-w-[160px] flex-1 accent-rose-400" />
                             <div className="flex items-center gap-1.5">
-                              <input {...FIELDS.updateSettings.mailbox_seconds} id="global-mailbox-seconds"
+                              <input id="global-mailbox-seconds"
                                 value={settingsForm.mailbox_seconds}
                                 onChange={(e) => setSettingsForm((st) => ({ ...st, mailbox_seconds: Math.min(30, Math.max(3, Number(e.target.value) || 3)) }))}
                                 className="w-20 rounded-2xl border border-amber-200/30 bg-black/35 px-3 py-2.5 text-center text-base font-bold text-white" />
@@ -3421,7 +3473,6 @@ export function App() {
                   <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row">
                     <label className="sr-only" htmlFor="template-name">Custom template name</label>
                     <input
-                      {...FIELDS.createTemplate.name}
                       id="template-name"
                       value={templateName}
                       onChange={(e) => setTemplateName(e.target.value)}
@@ -3487,32 +3538,32 @@ export function App() {
                   <form onSubmit={onSubmitWish} className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="recipient" className={labelCls}>Kiske liye? (Recipient)</label>
-                      <input {...FIELDS.createWish.recipient} id="recipient" value={form.recipient}
+                      <input id="recipient" value={form.recipient}
                         onChange={(e) => patchForm({ recipient: e.target.value })}
                         placeholder="e.g. Rahul, Priya, Mummy…" className={inputCls} />
                     </div>
                     <div>
                       <label htmlFor="sender" className={labelCls}>Tumhara naam (Sender)</label>
-                      <input {...FIELDS.createWish.sender} id="sender" value={form.sender}
+                      <input id="sender" value={form.sender}
                         onChange={(e) => patchForm({ sender: e.target.value })}
                         placeholder="SABUJ" className={inputCls} />
                     </div>
                     <div>
                       <label htmlFor="headline" className={labelCls}>Badi headline <span className="font-medium text-white/55">(khaali = Happy New Year)</span></label>
-                      <input {...FIELDS.createWish.headline} id="headline" value={form.headline}
+                      <input id="headline" value={form.headline}
                         onChange={(e) => patchForm({ headline: e.target.value })}
                         placeholder="e.g. Booyah New Year" className={inputCls} />
                     </div>
                     <div>
                       <label htmlFor="greeting" className={labelCls}>Upar wali line (Greeting)</label>
-                      <input {...FIELDS.createWish.greeting} id="greeting" value={form.greeting}
+                      <input id="greeting" value={form.greeting}
                         onChange={(e) => patchForm({ greeting: e.target.value })}
                         placeholder="Shubh Nav Varsh" className={inputCls} />
                     </div>
 
                     <div className="sm:col-span-2">
                       <label htmlFor="wish-message" className={labelCls}>Wish message</label>
-                      <textarea {...FIELDS.createWish.message} id="wish-message" value={form.message} rows={4}
+                      <textarea id="wish-message" value={form.message} rows={4}
                         onChange={(e) => patchForm({ message: e.target.value })}
                         placeholder="Dil se kuch khaas likho…"
                         className={`${inputCls} resize-y leading-relaxed`} />
@@ -3572,7 +3623,7 @@ export function App() {
 
                     <div>
                       <label htmlFor="wish-music-title" className={labelCls}>Is wish ki music ka naam</label>
-                      <input {...FIELDS.createWish.music_title} id="wish-music-title" value={form.music_title}
+                      <input id="wish-music-title" value={form.music_title}
                         onChange={(e) => patchForm({ music_title: e.target.value })}
                         placeholder="e.g. Rahul Special Song" className={inputCls} />
                     </div>
@@ -3582,7 +3633,7 @@ export function App() {
                       </label>
                       <div className="flex items-center rounded-2xl border border-amber-200/30 bg-black/35 px-4">
                         <KeyRound className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-                        <input {...FIELDS.createWish.code} id="custom-code" value={form.code}
+                        <input id="custom-code" value={form.code}
                           onChange={(e) => patchForm({ code: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
                           placeholder={form.recipient.trim() ? `${slugify(form.recipient)}-2027` : "rahul-2027"}
                           autoComplete="off"
@@ -3595,7 +3646,7 @@ export function App() {
                         <Music className="mr-1 inline h-4 w-4" /> Is wish ki music URL (direct MP3 link, optional)
                       </label>
                       <div className="flex flex-col gap-2.5 sm:flex-row">
-                        <input {...FIELDS.createWish.music_url} id="wish-music-url" value={form.music_url}
+                        <input id="wish-music-url" value={form.music_url}
                           onChange={(e) => patchForm({ music_url: e.target.value })}
                           placeholder="https://example.com/song.mp3" autoComplete="off"
                           className={`${inputCls} flex-1`} />
@@ -3636,7 +3687,7 @@ export function App() {
                           <label htmlFor="wish-mailbox-photo" className={labelCls}>
                             <ImageIcon className="mr-1 inline h-4 w-4" /> Mailbox photo URL (direct image link, optional)
                           </label>
-                          <input {...FIELDS.createWish.mailbox_photo_url} id="wish-mailbox-photo" value={form.mailbox_photo_url}
+                          <input id="wish-mailbox-photo" value={form.mailbox_photo_url}
                             onChange={(e) => patchForm({ mailbox_photo_url: e.target.value })}
                             placeholder="https://example.com/photo.jpg" autoComplete="off" className={inputCls} />
                           {form.mailbox_photo_url.trim() && /^https?:\/\/[^\s]+$/i.test(form.mailbox_photo_url.trim()) && (
@@ -3653,7 +3704,7 @@ export function App() {
                           <label htmlFor="wish-mailbox-message" className={labelCls}>
                             Mailbox ke andar wala message <span className="font-medium text-white/55">(khaali = wish message)</span>
                           </label>
-                          <textarea {...FIELDS.createWish.mailbox_message} id="wish-mailbox-message" value={form.mailbox_message} rows={3}
+                          <textarea id="wish-mailbox-message" value={form.mailbox_message} rows={3}
                             onChange={(e) => patchForm({ mailbox_message: e.target.value })}
                             placeholder="Photo ke neeche ye message dikhega…"
                             className={`${inputCls} resize-y leading-relaxed`} />
@@ -3664,7 +3715,7 @@ export function App() {
                             <Music className="mr-1 inline h-4 w-4" /> Mailbox ki custom music URL (direct MP3 link, optional)
                           </label>
                           <div className="flex flex-col gap-2.5 sm:flex-row">
-                            <input {...FIELDS.createWish.mailbox_music_url} id="wish-mailbox-music" value={form.mailbox_music_url}
+                            <input id="wish-mailbox-music" value={form.mailbox_music_url}
                               onChange={(e) => patchForm({ mailbox_music_url: e.target.value })}
                               placeholder="https://example.com/mailbox-song.mp3" autoComplete="off"
                               className={`${inputCls} flex-1`} />
@@ -3687,12 +3738,12 @@ export function App() {
                             <Timer className="mr-1 inline h-4 w-4" /> Photo + message kitne second dikhe? (3–30 second)
                           </label>
                           <div className="flex flex-wrap items-center gap-3">
-                            <input {...FIELDS.createWish.mailbox_seconds} type="range" aria-label="Mailbox seconds slider"
+                            <input type="range" aria-label="Mailbox seconds slider"
                               value={form.mailbox_seconds}
                               onChange={(e) => patchForm({ mailbox_seconds: Number(e.target.value) })}
                               className="min-w-[160px] flex-1 accent-rose-400" />
                             <div className="flex items-center gap-1.5">
-                              <input {...FIELDS.createWish.mailbox_seconds} id="wish-mailbox-seconds"
+                              <input id="wish-mailbox-seconds"
                                 value={form.mailbox_seconds}
                                 onChange={(e) => patchForm({ mailbox_seconds: Math.min(30, Math.max(3, Number(e.target.value) || 3)) })}
                                 className="w-20 rounded-2xl border border-amber-200/30 bg-black/35 px-3 py-2.5 text-center text-base font-bold text-white" />
